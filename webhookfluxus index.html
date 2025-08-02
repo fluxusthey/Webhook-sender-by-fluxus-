@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Webhook Discord</title>
+  <style>
+    body {
+      background-color: #181818;
+      color: #ddd;
+      font-family: sans-serif;
+      padding: 40px;
+      text-align: center;
+    }
+
+    .form-box {
+      background-color: #262626;
+      padding: 25px;
+      border-radius: 10px;
+      max-width: 480px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-top: 15px;
+      font-size: 15px;
+    }
+
+    input[type="text"],
+    textarea,
+    select,
+    input[type="color"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: none;
+      border-radius: 6px;
+      background-color: #333;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    button {
+      margin-top: 20px;
+      width: 100%;
+      padding: 12px;
+      background-color: #3b82f6;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background-color: #2563eb;
+    }
+
+    #corGroup {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="form-box">
+    <h2>Enviar Webhook</h2>
+
+    <label for="url">URL da Webhook</label>
+    <input type="text" id="url" placeholder="Cole o link aqui">
+
+    <label for="mensagem">Mensagem</label>
+    <textarea id="mensagem" placeholder="Digite algo..." rows="4"></textarea>
+
+    <label for="tipo">Tipo de Mensagem</label>
+    <select id="tipo" onchange="atualizarTipo()">
+      <option value="simples">Simples</option>
+      <option value="embed">Embed</option>
+    </select>
+
+    <div id="corGroup">
+      <label for="cor">Cor do Embed</label>
+      <input type="color" id="cor" value="#5865F2">
+    </div>
+
+    <button onclick="enviar()">Enviar</button>
+  </div>
+
+  <script>
+    function atualizarTipo() {
+      const tipo = document.getElementById('tipo').value;
+      document.getElementById('corGroup').style.display = tipo === 'embed' ? 'block' : 'none';
+    }
+
+    function enviar() {
+      const url = document.getElementById('url').value.trim();
+      const msg = document.getElementById('mensagem').value;
+      const tipo = document.getElementById('tipo').value;
+      const cor = document.getElementById('cor').value;
+
+      if (!url || !msg) {
+        alert('Preencha todos os campos obrigatórios.');
+        return;
+      }
+
+      let payload = {};
+
+      if (tipo === 'embed') {
+        payload = {
+          embeds: [{
+            description: msg,
+            color: parseInt(cor.slice(1), 16)
+          }]
+        };
+      } else {
+        payload = {
+          content: msg
+        };
+      }
+
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      })
+      .then(res => {
+        if (res.ok) {
+          alert('Mensagem enviada.');
+        } else {
+          alert('Erro ao enviar.');
+        }
+      })
+      .catch(err => {
+        alert('Erro de conexão ou webhook inválida.');
+        console.error(err);
+      });
+    }
+  </script>
+</body>
+</html>
